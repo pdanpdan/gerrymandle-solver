@@ -37,7 +37,11 @@ export async function loadAllPuzzles(): Promise<PuzzleMeta[]> {
     return entries.filter((e): e is PuzzleMeta => e !== null);
   }
 
-  const res = await fetch(`${ import.meta.env.BASE_URL }puzzles.json`);
+  // GitHub Pages serves the artifact with `max-age=600`, so without a
+  // revalidation a reload keeps a list cached before the last deployment for
+  // up to ten minutes — a freshly published day is missing until then. The
+  // ETag makes the revalidation a cheap 304 when the list did not change.
+  const res = await fetch(`${ import.meta.env.BASE_URL }puzzles.json`, { cache: 'no-cache' });
   if (!res.ok) {
     throw new Error(`Failed to load puzzles.json: HTTP ${ res.status }`);
   }
